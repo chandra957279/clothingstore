@@ -13,7 +13,7 @@ public class ClothingstoreApplication {
 		SpringApplication.run(ClothingstoreApplication.class, args);
 	}
 	
-	@Bean
+	
 	public PasswordEncoder passwordEncoder() {
 	    return new BCryptPasswordEncoder();
 	}
