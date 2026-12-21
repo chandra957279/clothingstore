@@ -2,233 +2,436 @@
 <html xmlns:th="http://www.thymeleaf.org">
 
 <head>
-<title>My Account</title>
 
-<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>My Profile | Clothing Store</title>
 
-<link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet">
+<meta charset="UTF-8">
+
+<meta name="viewport"
+      content="width=device-width, initial-scale=1">
+
+<link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css"
+      rel="stylesheet">
+
 
 <style>
 
-body{
-background:#f1f3f6;
+body {
+    background: #f1f3f6;
+    font-family: Arial, sans-serif;
 }
 
-.sidebar{
-background:white;
-border-radius:8px;
+/* PROFILE SIDEBAR */
+
+.sidebar {
+    background: white;
+    border-radius: 10px;
+    overflow: hidden;
 }
 
-.profile-card{
-background:white;
-border-radius:8px;
+.profile-card {
+    background: white;
+    border-radius: 10px;
 }
 
-.menu-item{
-padding:12px;
-border-bottom:1px solid #eee;
-cursor:pointer;
+/* MENU */
+
+.menu-item {
+    padding: 15px;
+    border-bottom: 1px solid #eee;
+    transition: 0.3s;
 }
 
-.menu-item:hover{
-background:#f5f5f5;
+.menu-item:hover {
+    background: #f5f5f5;
 }
 
-.section-title{
-font-weight:600;
-margin-bottom:15px;
+.menu-item a {
+    text-decoration: none;
+    color: #333;
+    display: block;
+}
+
+/* PROFILE HEADER */
+
+.profile-header {
+    background: white;
+    padding: 20px;
+    border-radius: 10px;
+}
+
+/* SECTION */
+
+.section-title {
+    font-weight: 600;
+    margin-bottom: 15px;
+}
+
+/* BUTTON */
+
+.btn-primary {
+    border-radius: 8px;
+    padding: 9px 20px;
+}
+
+/* RESPONSIVE */
+
+@media(max-width:768px) {
+
+    .profile-card {
+        margin-top: 15px;
+    }
+
 }
 
 </style>
 
 </head>
 
+
 <body>
-<div class="d-flex flex-wrap justify-content-between align-items-center mb-3">
 
-<h3 class="fw-bold mb-2">My Profile</h3>
+<!-- COMMON NAVBAR -->
 
-<a href="/" class="btn btn-outline-dark btn-sm">
-⬅ Back to Home
-</a>
+<div th:replace="~{fragments/navbar :: siteNavbar}"></div>
 
-</div>
 
 <div class="container mt-4">
 
-<div class="row g-3">
 
-<!-- SIDEBAR -->
+    <!-- PAGE HEADER -->
 
-<div class="col-lg-3 col-md-4">
+    <div class="profile-header shadow-sm mb-3">
 
-<div class="sidebar shadow-sm">
+        <div class="d-flex flex-wrap justify-content-between align-items-center">
 
-<div class="p-3 border-bottom">
+            <div>
 
-<h5 class="mb-0">Hello,</h5>
-<strong th:text="${user.name}"></strong>
+                <h3 class="fw-bold mb-1">
+                    👤 My Profile
+                </h3>
+
+                <p class="text-muted mb-0">
+                    Manage your personal information and delivery address.
+                </p>
+
+            </div>
+
+
+            <a href="/"
+               class="btn btn-outline-dark btn-sm mt-2">
+
+                🏠 Back to Home
+
+            </a>
+
+        </div>
+
+    </div>
+
+
+
+    <div class="row g-3">
+
+
+        <!-- SIDEBAR -->
+
+        <div class="col-lg-3 col-md-4">
+
+            <div class="sidebar shadow-sm">
+
+
+                <div class="p-3 border-bottom">
+
+                    <h5 class="mb-1">
+                        Hello,
+                    </h5>
+
+                    <strong th:text="${user.name}">
+                    </strong>
+
+                </div>
+
+
+                <!-- PROFILE -->
+
+                <div class="menu-item">
+
+                    <a href="/profile">
+                        👤 My Profile
+                    </a>
+
+                </div>
+
+
+                <!-- ORDERS -->
+
+                <div class="menu-item">
+
+                    <a href="/orders">
+                        📦 My Orders
+                    </a>
+
+                </div>
+
+
+                <!-- CART -->
+
+                <div class="menu-item">
+
+                    <a href="/cart/view">
+                        🛒 My Cart
+                    </a>
+
+                </div>
+
+
+                <!-- HOME -->
+
+                <div class="menu-item">
+
+                    <a href="/">
+                        🏠 Back to Home
+                    </a>
+
+                </div>
+
+
+            </div>
+
+        </div>
+
+
+
+        <!-- MAIN PROFILE -->
+
+        <div class="col-lg-9 col-md-8">
+
+            <div class="profile-card shadow-sm p-4">
+
+
+                <h4 class="mb-4">
+                    Personal Information
+                </h4>
+
+
+                <!-- ADDRESS WARNING -->
+
+                <div th:if="${param.addressRequired}"
+                     class="alert alert-warning">
+
+                    Please add your delivery address before placing an order.
+
+                </div>
+
+
+                <!-- SUCCESS MESSAGE -->
+
+                <div th:if="${param.updated}"
+                     class="alert alert-success">
+
+                    Profile updated successfully!
+
+                </div>
+
+
+
+                <!-- PROFILE FORM -->
+
+                <form th:action="@{/profile/update}"
+                      method="post"
+                      th:object="${user}">
+
+
+                    <div class="row">
+
+
+                        <!-- NAME -->
+
+                        <div class="col-md-6 mb-3">
+
+                            <label class="form-label">
+                                Full Name
+                            </label>
+
+                            <input type="text"
+                                   class="form-control"
+                                   th:value="${user.name}"
+                                   readonly>
+
+                        </div>
+
+
+
+                        <!-- EMAIL -->
+
+                        <div class="col-md-6 mb-3">
+
+                            <label class="form-label">
+                                Email Address
+                            </label>
+
+                            <input type="email"
+                                   class="form-control"
+                                   th:value="${user.email}"
+                                   readonly>
+
+                        </div>
+
+
+
+                        <!-- MOBILE -->
+
+                        <div class="col-md-6 mb-3">
+
+                            <label class="form-label">
+                                Mobile Number
+                            </label>
+
+                            <input type="text"
+                                   class="form-control"
+                                   th:field="*{mobileNumber}"
+                                   maxlength="10"
+                                   pattern="[0-9]{10}"
+                                   placeholder="Enter 10 digit mobile number">
+
+                        </div>
+
+
+                    </div>
+
+
+                    <hr class="my-4">
+
+
+                    <!-- ADDRESS -->
+
+                    <h5 class="section-title">
+                        📍 Delivery Address
+                    </h5>
+
+
+
+                    <!-- ADDRESS LINE 1 -->
+
+                    <div class="mb-3">
+
+                        <label class="form-label">
+                            Address Line 1
+                        </label>
+
+                        <input type="text"
+                               class="form-control"
+                               th:field="*{addressLine1}"
+                               placeholder="House number, street name">
+
+                    </div>
+
+
+
+                    <!-- ADDRESS LINE 2 -->
+
+                    <div class="mb-3">
+
+                        <label class="form-label">
+                            Address Line 2
+                        </label>
+
+                        <input type="text"
+                               class="form-control"
+                               th:field="*{addressLine2}"
+                               placeholder="Landmark, area">
+
+                    </div>
+
+
+
+                    <div class="row">
+
+
+                        <!-- CITY -->
+
+                        <div class="col-md-4 mb-3">
+
+                            <label class="form-label">
+                                City
+                            </label>
+
+                            <input type="text"
+                                   class="form-control"
+                                   th:field="*{city}">
+
+                        </div>
+
+
+
+                        <!-- STATE -->
+
+                        <div class="col-md-4 mb-3">
+
+                            <label class="form-label">
+                                State
+                            </label>
+
+                            <input type="text"
+                                   class="form-control"
+                                   th:field="*{state}">
+
+                        </div>
+
+
+
+                        <!-- PINCODE -->
+
+                        <div class="col-md-4 mb-3">
+
+                            <label class="form-label">
+                                Pincode
+                            </label>
+
+                            <input type="text"
+                                   class="form-control"
+                                   th:field="*{pincode}"
+                                   maxlength="6"
+                                   pattern="[0-9]{6}">
+
+                        </div>
+
+
+                    </div>
+
+
+
+                    <!-- SAVE BUTTON -->
+
+                    <button type="submit"
+                            class="btn btn-primary mt-3">
+
+                        💾 Save Details
+
+                    </button>
+
+
+                </form>
+
+
+            </div>
+
+        </div>
+
+
+    </div>
 
 </div>
 
-<div class="menu-item">
-<a href="/profile" class="text-decoration-none text-dark">
-👤 My Profile
-</a>
-</div>
-
-<div class="menu-item">
-<a href="/orders" class="text-decoration-none text-dark">
-📦 My Orders
-</a>
-</div>
-
-<div class="menu-item">
-<a href="/cart/view" class="text-decoration-none text-dark">
-🛒 My Cart
-</a>
-</div>
-
-<div class="menu-item">
-<a href="/logout" class="text-decoration-none text-danger">
-Logout
-</a>
-</div>
 
 
+<!-- BOOTSTRAP JS -->
 
-</div>
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/js/bootstrap.bundle.min.js">
+</script>
 
-</div>
-
-
-
-<!-- MAIN PROFILE -->
-
-<div class="col-lg-9 col-md-8">
-
-<div class="profile-card shadow-sm p-4">
-
-<h4 class="mb-4">Personal Information</h4>
-
-<div th:if="${param.addressRequired}" class="alert alert-warning">
-
-Please add your delivery address before placing order.
-
-</div>
-
-<form th:action="@{/profile/update}" method="post" th:object="${user}">
-
-<div class="row">
-
-<div class="col-md-6 mb-3">
-
-<label>Name</label>
-
-<input type="text"
-class="form-control"
-th:value="${user.name}"
-readonly>
-
-</div>
-
-<div class="col-md-6 mb-3">
-
-<label>Email</label>
-
-<input type="email"
-class="form-control"
-th:value="${user.email}"
-readonly>
-
-</div>
-
-<div class="col-md-6 mb-3">
-
-<label>Mobile Number</label>
-
-<input type="text"
-class="form-control"
-th:field="*{mobileNumber}"
-maxlength="10"
-pattern="[0-9]{10}"
-placeholder="Enter 10 digit mobile number">
-
-</div>
-
-</div>
-
-<hr class="my-4">
-
-<h5 class="section-title">Delivery Address</h5>
-
-<div class="mb-3">
-
-<label>Address Line 1</label>
-
-<input type="text"
-class="form-control"
-th:field="*{addressLine1}">
-
-</div>
-
-<div class="mb-3">
-
-<label>Address Line 2</label>
-
-<input type="text"
-class="form-control"
-th:field="*{addressLine2}">
-
-</div>
-
-<div class="row">
-
-<div class="col-md-4 mb-3">
-
-<label>City</label>
-
-<input type="text"
-class="form-control"
-th:field="*{city}">
-
-</div>
-
-<div class="col-md-4 mb-3">
-
-<label>State</label>
-
-<input type="text"
-class="form-control"
-th:field="*{state}">
-
-</div>
-
-<div class="col-md-4 mb-3">
-
-<label>Pincode</label>
-
-<input type="text"
-class="form-control"
-th:field="*{pincode}">
-
-</div>
-
-</div>
-
-<button class="btn btn-primary mt-3">
-Save Details
-</button>
-
-</form>
-
-</div>
-
-</div>
-
-</div>
-
-</div>
 
 </body>
+
 </html>
