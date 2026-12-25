@@ -1,437 +1,268 @@
 <!DOCTYPE html>
-<html xmlns:th="http://www.thymeleaf.org">
+<html xmlns:th="http://www.thymeleaf.org"
+      xmlns:sec="http://www.thymeleaf.org/extras/spring-security">
 
 <head>
+    <title>My Profile | Clothing Store</title>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
 
-<title>My Profile | Clothing Store</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css"
+          rel="stylesheet">
 
-<meta charset="UTF-8">
+    <style>
+        body {
+            background: #f1f3f6;
+            font-family: Arial, sans-serif;
+        }
 
-<meta name="viewport"
-      content="width=device-width, initial-scale=1">
+        .sidebar,
+        .profile-card,
+        .profile-header {
+            background: white;
+            border-radius: 10px;
+        }
 
-<link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css"
-      rel="stylesheet">
+        .sidebar {
+            overflow: hidden;
+        }
 
+        .menu-item {
+            padding: 15px;
+            border-bottom: 1px solid #eee;
+            transition: background 0.3s;
+        }
 
-<style>
+        .menu-item:hover {
+            background: #f5f5f5;
+        }
 
-body {
-    background: #f1f3f6;
-    font-family: Arial, sans-serif;
-}
+        .menu-item a {
+            display: block;
+            color: #333;
+            text-decoration: none;
+        }
 
-/* PROFILE SIDEBAR */
+        .profile-header {
+            padding: 20px;
+        }
 
-.sidebar {
-    background: white;
-    border-radius: 10px;
-    overflow: hidden;
-}
+        .section-title {
+            font-weight: 600;
+            margin-bottom: 15px;
+        }
 
-.profile-card {
-    background: white;
-    border-radius: 10px;
-}
+        .btn-primary {
+            border-radius: 8px;
+            padding: 9px 20px;
+        }
 
-/* MENU */
-
-.menu-item {
-    padding: 15px;
-    border-bottom: 1px solid #eee;
-    transition: 0.3s;
-}
-
-.menu-item:hover {
-    background: #f5f5f5;
-}
-
-.menu-item a {
-    text-decoration: none;
-    color: #333;
-    display: block;
-}
-
-/* PROFILE HEADER */
-
-.profile-header {
-    background: white;
-    padding: 20px;
-    border-radius: 10px;
-}
-
-/* SECTION */
-
-.section-title {
-    font-weight: 600;
-    margin-bottom: 15px;
-}
-
-/* BUTTON */
-
-.btn-primary {
-    border-radius: 8px;
-    padding: 9px 20px;
-}
-
-/* RESPONSIVE */
-
-@media(max-width:768px) {
-
-    .profile-card {
-        margin-top: 15px;
-    }
-
-}
-
-</style>
-
+        @media (max-width: 768px) {
+            .profile-card {
+                margin-top: 15px;
+            }
+        }
+    </style>
 </head>
-
 
 <body>
 
-<!-- COMMON NAVBAR -->
+<!-- NAVBAR -->
+<nav class="navbar navbar-expand-lg navbar-dark bg-dark shadow-sm">
+    <div class="container">
+        <a class="navbar-brand fw-bold" href="/">Clothing Store</a>
 
-<div th:replace="~{fragments/navbar :: siteNavbar}"></div>
+        <button class="navbar-toggler"
+                type="button"
+                data-bs-toggle="collapse"
+                data-bs-target="#profileNavbar"
+                aria-controls="profileNavbar"
+                aria-expanded="false"
+                aria-label="Toggle navigation">
+            <span class="navbar-toggler-icon"></span>
+        </button>
 
+        <div class="collapse navbar-collapse" id="profileNavbar">
+            <ul class="navbar-nav ms-auto gap-2 align-items-lg-center">
+                <li sec:authorize="isAuthenticated()">
+                    <a href="/cart/view" class="btn btn-outline-light btn-sm">🛒 Cart</a>
+                </li>
+
+                <li sec:authorize="isAuthenticated()">
+                    <a href="/orders" class="btn btn-outline-light btn-sm">📦 Orders</a>
+                </li>
+
+                <li sec:authorize="isAuthenticated()">
+                    <a href="/profile" class="btn btn-outline-light btn-sm">👤 Profile</a>
+                </li>
+
+                <li sec:authorize="!isAuthenticated()">
+                    <a href="/login" class="btn btn-outline-light btn-sm">Login</a>
+                </li>
+
+                <li sec:authorize="isAuthenticated()">
+                    <form th:action="@{/logout}" method="post" class="m-0">
+                        <button type="submit" class="btn btn-outline-light btn-sm">
+                            Logout
+                        </button>
+                    </form>
+                </li>
+            </ul>
+        </div>
+    </div>
+</nav>
 
 <div class="container mt-4">
 
-
-    <!-- PAGE HEADER -->
-
     <div class="profile-header shadow-sm mb-3">
-
         <div class="d-flex flex-wrap justify-content-between align-items-center">
-
             <div>
-
-                <h3 class="fw-bold mb-1">
-                    👤 My Profile
-                </h3>
-
+                <h3 class="fw-bold mb-1">👤 My Profile</h3>
                 <p class="text-muted mb-0">
                     Manage your personal information and delivery address.
                 </p>
-
             </div>
 
-
-            <a href="/"
-               class="btn btn-outline-dark btn-sm mt-2">
-
+            <a href="/" class="btn btn-outline-dark btn-sm mt-2">
                 🏠 Back to Home
-
             </a>
-
         </div>
-
     </div>
-
-
 
     <div class="row g-3">
 
-
-        <!-- SIDEBAR -->
-
         <div class="col-lg-3 col-md-4">
-
             <div class="sidebar shadow-sm">
-
-
                 <div class="p-3 border-bottom">
-
-                    <h5 class="mb-1">
-                        Hello,
-                    </h5>
-
-                    <strong th:text="${user.name}">
-                    </strong>
-
+                    <h5 class="mb-1">Hello,</h5>
+                    <strong th:text="${user.name}">Customer</strong>
                 </div>
-
-
-                <!-- PROFILE -->
 
                 <div class="menu-item">
-
-                    <a href="/profile">
-                        👤 My Profile
-                    </a>
-
+                    <a href="/profile">👤 My Profile</a>
                 </div>
-
-
-                <!-- ORDERS -->
 
                 <div class="menu-item">
-
-                    <a href="/orders">
-                        📦 My Orders
-                    </a>
-
+                    <a href="/orders">📦 My Orders</a>
                 </div>
-
-
-                <!-- CART -->
 
                 <div class="menu-item">
-
-                    <a href="/cart/view">
-                        🛒 My Cart
-                    </a>
-
+                    <a href="/cart/view">🛒 My Cart</a>
                 </div>
-
-
-                <!-- HOME -->
 
                 <div class="menu-item">
-
-                    <a href="/">
-                        🏠 Back to Home
-                    </a>
-
+                    <a href="/">🏠 Back to Home</a>
                 </div>
-
-
             </div>
-
         </div>
 
-
-
-        <!-- MAIN PROFILE -->
-
         <div class="col-lg-9 col-md-8">
-
             <div class="profile-card shadow-sm p-4">
+                <h4 class="mb-4">Personal Information</h4>
 
-
-                <h4 class="mb-4">
-                    Personal Information
-                </h4>
-
-
-                <!-- ADDRESS WARNING -->
-
-                <div th:if="${param.addressRequired}"
-                     class="alert alert-warning">
-
+                <div th:if="${param.addressRequired}" class="alert alert-warning">
                     Please add your delivery address before placing an order.
-
                 </div>
 
-
-                <!-- SUCCESS MESSAGE -->
-
-                <div th:if="${param.updated}"
-                     class="alert alert-success">
-
+                <div th:if="${param.updated}" class="alert alert-success">
                     Profile updated successfully!
-
                 </div>
-
-
-
-                <!-- PROFILE FORM -->
 
                 <form th:action="@{/profile/update}"
                       method="post"
                       th:object="${user}">
 
-
                     <div class="row">
-
-
-                        <!-- NAME -->
-
                         <div class="col-md-6 mb-3">
-
-                            <label class="form-label">
-                                Full Name
-                            </label>
-
-                            <input type="text"
+                            <label class="form-label" for="name">Full Name</label>
+                            <input id="name"
+                                   type="text"
                                    class="form-control"
                                    th:value="${user.name}"
                                    readonly>
-
                         </div>
 
-
-
-                        <!-- EMAIL -->
-
                         <div class="col-md-6 mb-3">
-
-                            <label class="form-label">
-                                Email Address
-                            </label>
-
-                            <input type="email"
+                            <label class="form-label" for="email">Email Address</label>
+                            <input id="email"
+                                   type="email"
                                    class="form-control"
                                    th:value="${user.email}"
                                    readonly>
-
                         </div>
 
-
-
-                        <!-- MOBILE -->
-
                         <div class="col-md-6 mb-3">
-
-                            <label class="form-label">
-                                Mobile Number
-                            </label>
-
-                            <input type="text"
+                            <label class="form-label" for="mobileNumber">Mobile Number</label>
+                            <input id="mobileNumber"
+                                   type="text"
                                    class="form-control"
                                    th:field="*{mobileNumber}"
                                    maxlength="10"
                                    pattern="[0-9]{10}"
                                    placeholder="Enter 10 digit mobile number">
-
                         </div>
-
-
                     </div>
-
 
                     <hr class="my-4">
 
-
-                    <!-- ADDRESS -->
-
-                    <h5 class="section-title">
-                        📍 Delivery Address
-                    </h5>
-
-
-
-                    <!-- ADDRESS LINE 1 -->
+                    <h5 class="section-title">📍 Delivery Address</h5>
 
                     <div class="mb-3">
-
-                        <label class="form-label">
-                            Address Line 1
-                        </label>
-
-                        <input type="text"
+                        <label class="form-label" for="addressLine1">Address Line 1</label>
+                        <input id="addressLine1"
+                               type="text"
                                class="form-control"
                                th:field="*{addressLine1}"
                                placeholder="House number, street name">
-
                     </div>
 
-
-
-                    <!-- ADDRESS LINE 2 -->
-
                     <div class="mb-3">
-
-                        <label class="form-label">
-                            Address Line 2
-                        </label>
-
-                        <input type="text"
+                        <label class="form-label" for="addressLine2">Address Line 2</label>
+                        <input id="addressLine2"
+                               type="text"
                                class="form-control"
                                th:field="*{addressLine2}"
                                placeholder="Landmark, area">
-
                     </div>
 
-
-
                     <div class="row">
-
-
-                        <!-- CITY -->
-
                         <div class="col-md-4 mb-3">
-
-                            <label class="form-label">
-                                City
-                            </label>
-
-                            <input type="text"
+                            <label class="form-label" for="city">City</label>
+                            <input id="city"
+                                   type="text"
                                    class="form-control"
                                    th:field="*{city}">
-
                         </div>
 
-
-
-                        <!-- STATE -->
-
                         <div class="col-md-4 mb-3">
-
-                            <label class="form-label">
-                                State
-                            </label>
-
-                            <input type="text"
+                            <label class="form-label" for="state">State</label>
+                            <input id="state"
+                                   type="text"
                                    class="form-control"
                                    th:field="*{state}">
-
                         </div>
 
-
-
-                        <!-- PINCODE -->
-
                         <div class="col-md-4 mb-3">
-
-                            <label class="form-label">
-                                Pincode
-                            </label>
-
-                            <input type="text"
+                            <label class="form-label" for="pincode">Pincode</label>
+                            <input id="pincode"
+                                   type="text"
                                    class="form-control"
                                    th:field="*{pincode}"
                                    maxlength="6"
                                    pattern="[0-9]{6}">
-
                         </div>
-
-
                     </div>
 
-
-
-                    <!-- SAVE BUTTON -->
-
-                    <button type="submit"
-                            class="btn btn-primary mt-3">
-
+                    <button type="submit" class="btn btn-primary mt-3">
                         💾 Save Details
-
                     </button>
-
-
                 </form>
-
-
             </div>
-
         </div>
 
-
     </div>
-
 </div>
 
-
-
-<!-- BOOTSTRAP JS -->
-
-<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/js/bootstrap.bundle.min.js">
-</script>
-
-
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/js/bootstrap.bundle.min.js"></script>
 </body>
-
 </html>

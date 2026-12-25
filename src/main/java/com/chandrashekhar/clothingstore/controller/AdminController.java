@@ -36,15 +36,15 @@ public class AdminController {
 	private final OrderRepository orderRepository;
 	private final OrderItemRepository orderItemRepository;
 	
-	@Autowired
-	private ImageUploadService imageUploadService;
+	private final ImageUploadService imageUploadService;
 
 	
 	
-	public AdminController(ProductRepository productRepository,OrderRepository orderRepository, OrderItemRepository orderItemRepository) {
+	public AdminController(ProductRepository productRepository, OrderRepository orderRepository, OrderItemRepository orderItemRepository, ImageUploadService imageUploadService) {
 		this.productRepository =  productRepository;
 		this.orderRepository = orderRepository;
 		this.orderItemRepository = orderItemRepository;
+		this.imageUploadService = imageUploadService;
 	}
 	
 	@GetMapping("/dashboard")

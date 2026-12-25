@@ -3,7 +3,6 @@ package com.chandrashekhar.clothingstore.controller;
 
 import java.util.List;
 
-import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.security.core.Authentication;
 import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
@@ -28,16 +27,22 @@ public class OrderController {
 	private final UserRepository userRepository;
 	private final OrderRepository orderRepository;
 	private final OrderItemRepository orderItemRepository;
-	@Autowired
-	private CartRepository cartRepository;
+	private final CartRepository cartRepository;
 	
-	@Autowired
-	private ProductRepository productRepository;
+	private final ProductRepository productRepository;
 	
-	public OrderController(UserRepository userRepository,OrderRepository orderRepository, OrderItemRepository orderItemRepository) {
-		this.userRepository = userRepository;
-		this.orderRepository = orderRepository;
-		this.orderItemRepository = orderItemRepository;
+	public OrderController(
+	        UserRepository userRepository,
+	        OrderRepository orderRepository,
+	        OrderItemRepository orderItemRepository,
+	        CartRepository cartRepository,
+	        ProductRepository productRepository) {
+
+	    this.userRepository = userRepository;
+	    this.orderRepository = orderRepository;
+	    this.orderItemRepository = orderItemRepository;
+	    this.cartRepository = cartRepository;
+	    this.productRepository = productRepository;
 	}
 	
 	@GetMapping("/orders")
@@ -79,16 +84,21 @@ public class OrderController {
 	
 	@GetMapping("/order/place")
 	public String placeOrder(Authentication auth) {
-		
-		String email = auth.getName();
-		
-		User user = userRepository.findByEmail(email).orElse(null);
-		
-		if(user.getAddressLine1() == null || user.getAddressLine1().isEmpty()) {
-			return "redirect:/profile?addressRequired=true";
-		}
-		
-		return "redirect:/order/create";
+	    if (auth == null || !auth.isAuthenticated()) {
+	        return "redirect:/login";
+	    }
+
+	    String email = auth.getName();
+
+	    User user = userRepository.findByEmail(email)
+	            .orElseThrow(() -> new IllegalStateException(
+	                    "No user found for the signed-in email: " + email));
+
+	    if (user.getAddressLine1() == null || user.getAddressLine1().isBlank()) {
+	        return "redirect:/profile?addressRequired=true";
+	    }
+
+	    return "redirect:/order/create";
 	}
 	
 	@GetMapping("/order/create")

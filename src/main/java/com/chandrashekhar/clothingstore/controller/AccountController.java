@@ -1,6 +1,6 @@
 package com.chandrashekhar.clothingstore.controller;
 
-import org.springframework.beans.factory.annotation.Autowired;
+
 import org.springframework.security.core.Authentication;
 import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
@@ -12,8 +12,11 @@ import com.chandrashekhar.clothingstore.repository.UserRepository;
 @Controller
 public class AccountController {
 	
-	@Autowired
-	private UserRepository userRepository;
+	private final UserRepository userRepository;
+
+	AccountController(UserRepository userRepository) {
+		this.userRepository = userRepository;
+	}
 
 	@GetMapping("/wishlist")
 	public String wishlist() {
